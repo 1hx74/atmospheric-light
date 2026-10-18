@@ -3,12 +3,11 @@ The enclosure consists of three parts. It was printed using **Standard PETG** fi
 Unfortunately, assembling the project inside this enclosure turned out to be somewhat difficult due to limited experience in 3D modeling — certain design considerations for easy assembly were not taken into account from the beginning. However, assembly is still possible. The enclosure will be redesigned in the future to address these issues.
 
 ### Components used:
-- Arduino Nano  
-- Sliding encoder  
-- 12×12 mm push button  
-- 470 Ω resistor  
-- 470 mF, 6.3 V capacitor  
-- Quick-release DC power connector  
-- DS1110-01-4 connector  
-
-The assembly process can be seen in the attached photos.
+- ESP32-C6
+- Rotary encoder
+- Tactile push button
+- 470 Ω resistor
+- 5.1 kΩ resistors × 2
+- 470 µF, 6.3 V capacitor
+- USB-C connector
+- DS1110-01-4 connector

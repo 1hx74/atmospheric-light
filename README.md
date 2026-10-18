@@ -1,8 +1,8 @@
 # Atmospheric Light
 
-Arduino-based garland project.
+ESP-based garland project.
 
-The assembly diagram and the source code of the early version are already available, the 3D model of the case will be available later.  
+The assembly diagram and the source code of the early version are already available, the 3D model of the enclosure is also available.  
 The system is designed so that new lighting effects can be easily added.
 
 > ⚠️ Project is currently in development
