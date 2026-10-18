@@ -49,7 +49,7 @@ public:
             int numOn;
             if (random(100) < 10) {
                 // rarely - 2-5 lamp
-                numOn = min(random(2, 5), num_leds);
+                numOn = min((int)random(2, 5), num_leds);
             } else {
                 // more often — 27-38%
                 numOn = random(minUsual, maxUsual + 1);

@@ -5,20 +5,18 @@
 #include "FSM.h"
 #include "UI.h"
 
-#define DAY_BRIGHTNESS    100
-#define NIGHT_BRIGHTNESS  100
+#define BRIGHTNESS 200
 
-#define P_BUTTON 8
-#define P_KNOB   A0
-#define P_LIGHT  A5 
+#define P_BUTTON 0
+#define P_KNOB   A2
 
 #define NUM_LEDS 50
-#define DATA_PIN 6
+#define DATA_PIN 1
 
 CRGB leds[NUM_LEDS];
 
 InputState nowState;
-Input input(&nowState, P_BUTTON, P_KNOB, P_LIGHT);
+Input input(&nowState, P_BUTTON, P_KNOB);
 
 EffectSequence effectSequence;
 Effect* nowEffect = nullptr;
@@ -29,11 +27,14 @@ FSM fsm(&nowState, effectSequence, nowEffect, leds, NUM_LEDS, toShowUI);
 
 UI ui(leds, NUM_LEDS, toShowUI);
 
+constexpr uint32_t SHOW_DELAY_MS = (NUM_LEDS * 30UL + 300) / 1000 + 1;
+
 void setup() {
   input.begin();
 
   FastLED.addLeds<WS2812, DATA_PIN, GRB>(leds, NUM_LEDS);
-  FastLED.setBrightness(DAY_BRIGHTNESS);
+  FastLED.setDither(0);
+  FastLED.setBrightness(BRIGHTNESS);
 }
 
 
@@ -45,4 +46,5 @@ void loop() {
   ui.update();
   
   FastLED.show();
+  delay(SHOW_DELAY_MS);
 }

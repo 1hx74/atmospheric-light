@@ -1,10 +1,9 @@
 #include "Input.h"
 
-Input::Input(InputState* outState, int buttonPin, int knobPin, int lightPin)
+Input::Input(InputState* outState, int buttonPin, int knobPin)
   : outState(outState),
     buttonPin(buttonPin),
     knobPin(knobPin),
-    lightPin(lightPin),
     btnState(IDLE),
     pressStartTime(0),
     lastClickTime(0),
@@ -19,10 +18,8 @@ Input::Input(InputState* outState, int buttonPin, int knobPin, int lightPin)
 void Input::begin() {
     pinMode(buttonPin, INPUT_PULLUP);
     pinMode(knobPin, INPUT);
-    pinMode(lightPin, INPUT);
     state = {};
     filteredKnob = analogRead(knobPin);
-    filteredLight = analogRead(lightPin);
 }
 
 bool Input::readButton() {
@@ -86,10 +83,6 @@ void Input::update() {
     int rawKnob = analogRead(knobPin);
     filteredKnob = FILTER_ALPHA * rawKnob + (1 - FILTER_ALPHA) * filteredKnob;
     state.knobAngle = (uint16_t)filteredKnob;
-
-    int rawLight = analogRead(lightPin);
-    filteredLight = FILTER_ALPHA * rawLight + (1 - FILTER_ALPHA) * filteredLight;
-    state.lightSensor = (uint16_t)filteredLight;
 
     *outState = state;
 }
