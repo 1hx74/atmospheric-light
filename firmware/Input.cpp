@@ -1,9 +1,14 @@
 #include "Input.h"
 
-Input::Input(InputState* outState, int buttonPin, int knobPin)
+#define ENC_PHASES_PER_CLICK 2
+
+static const int8_t ENC_TABLE[16] = {0,-1,1,0, 1,0,0,-1, -1,0,0,1, 0,1,-1,0};
+
+Input::Input(InputState* outState, int buttonPin, int encA, int encB)
   : outState(outState),
     buttonPin(buttonPin),
-    knobPin(knobPin),
+    encA(encA),
+    encB(encB),
     btnState(IDLE),
     pressStartTime(0),
     lastClickTime(0),
@@ -17,9 +22,9 @@ Input::Input(InputState* outState, int buttonPin, int knobPin)
 
 void Input::begin() {
     pinMode(buttonPin, INPUT_PULLUP);
-    pinMode(knobPin, INPUT);
+    pinMode(encA, INPUT_PULLUP);
+    pinMode(encB, INPUT_PULLUP);
     state = {};
-    filteredKnob = analogRead(knobPin);
 }
 
 bool Input::readButton() {
@@ -79,10 +84,20 @@ void Input::update() {
 
     state.buttonPressed = current;
 
-    // analog + filter
-    int rawKnob = analogRead(knobPin);
-    filteredKnob = FILTER_ALPHA * rawKnob + (1 - FILTER_ALPHA) * filteredKnob;
-    state.knobAngle = (uint16_t)filteredKnob;
+    // энкодер
+    uint8_t s = (digitalRead(encA) << 1) | digitalRead(encB);
+    encHist = ((encHist << 2) | s) & 0x0F;
+    encAccum += ENC_TABLE[encHist];
+
+    state.encoderDelta = 0;
+    if (encAccum >= ENC_PHASES_PER_CLICK) {
+        state.encoderDelta = 1;
+        encAccum = 0;
+    } else if (encAccum <= -ENC_PHASES_PER_CLICK) {
+        state.encoderDelta = -1;
+        encAccum = 0;
+    }
 
     *outState = state;
+    
 }

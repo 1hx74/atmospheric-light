@@ -17,13 +17,15 @@ enum ButtonState {
 
 class Input {
 public:
-    Input(InputState* outState, int buttonPin, int knobPin);
+    Input(InputState* outState, int buttonPin, int encA, int encB);
     void begin();
     void update();
 
 private:
     int buttonPin;
-    int knobPin;
+    int encA, encB;
+    uint8_t encHist;
+    int8_t  encAccum;
 
     InputState state;
     InputState* outState;

@@ -3,7 +3,7 @@
 
 struct InputState {
   uint16_t lightSensor;
-  uint16_t knobAngle;
+  int16_t encoderDelta;
   
   bool buttonPressed;
   bool buttonClick;

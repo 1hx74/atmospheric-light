@@ -2,12 +2,14 @@
 #include <Arduino.h>
 #include "StaffEffect.h"
 
-#define ANIM_COUNT  3
+#define ANIM_COUNT  5
 
 enum UIAnimation {
     LOAD_EFFECT = 0,
     DEMO_EFFECT = 1,
-    MANUAL_EFFECT = 2
+    MANUAL_EFFECT = 2,
+    FAV_ADD_EFFECT = 3,
+    FAV_REMOVE_EFFECT = 4
 };
 
 class UI {
@@ -17,7 +19,7 @@ public:
     void update();
 
 private:
-    StaffEffect* anim[3];
+    StaffEffect* anim[ANIM_COUNT];
 
     uint8_t* toShowUI;
     short idx;

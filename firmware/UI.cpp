@@ -6,6 +6,8 @@
 #include "LoadAnim.cpp"
 #include "DemoAnim.cpp"
 #include "ManualAnim.cpp"
+#include "FavAddAnim.cpp"
+#include "FavRemoveAnim.cpp"
 
 UI::UI(CRGB* leds, uint16_t numLeds, uint8_t* toShowUI) :
        leds(leds),
@@ -15,6 +17,8 @@ UI::UI(CRGB* leds, uint16_t numLeds, uint8_t* toShowUI) :
     anim[0] = new LoadAnim();
     anim[1] = new DemoAnim();
     anim[2] = new ManualAnim();
+    anim[3] = new FavAddAnim();
+    anim[4] = new FavRemoveAnim();
 }
 
 void UI::update() {
