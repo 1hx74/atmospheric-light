@@ -1,13 +1,21 @@
-The enclosure consists of three parts. It was printed using **Standard PETG** filament with a **0.2 mm layer height**. A horizontal expansion (horizontal compensation) of **-0.07 mm** was applied during printing.
+# Enclosure
 
-Unfortunately, assembling the project inside this enclosure turned out to be somewhat difficult due to limited experience in 3D modeling — certain design considerations for easy assembly were not taken into account from the beginning. However, assembly is still possible. The enclosure will be redesigned in the future to address these issues.
+The enclosure consists of two parts and is printed in **Wood PLA** with a **0.28 mm** layer height and a **0.55 mm** wall thickness. The encoder wheel is made of two additional parts printed in **PETG**. The lid is fastened with four **M3** screws.
+
+The enclosure is very compact, so assembly takes a bit of force to get all the components into place.
 
 ### Components used:
-- ESP32-C6
-- Rotary encoder
-- Tactile push button
+- ESP32-C6 (Super Mini board)
+- Encoder from a computer mouse (9 mm shaft height)
+- 12×12 mm tactile button
+- Mini slide switch, 2 positions, 3 pins
 - 470 Ω resistor
-- 5.1 kΩ resistors × 2
 - 470 µF, 6.3 V capacitor
-- USB-C connector
-- DS1110-01-4 connector
+- USB-C (power) breakout board with two 5.1 kΩ resistors on the CC lines so a PD power supply outputs 5 V
+- KF2510 connector (2.54 mm pitch) for external wiring
+- M3 screws × 4
+
+### Layout inside the enclosure:
+- Top: KF2510 wiring connector, with the mini slide switch to its right
+- Middle: encoder and tactile button, with the ESP32-C6 board below them
+- Bottom: USB-C board with the 5.1 kΩ resistors, the 470 Ω resistor, and the 470 µF capacitor
