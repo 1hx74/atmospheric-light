@@ -3,11 +3,11 @@
 #include <FastLED.h>
 #include "UI.h"
 
-#include "LoadAnim.cpp"
-#include "DemoAnim.cpp"
-#include "ManualAnim.cpp"
-#include "FavAddAnim.cpp"
-#include "FavRemoveAnim.cpp"
+#include "LoadAnim.h"
+#include "DemoAnim.h"
+#include "ManualAnim.h"
+#include "FavAddAnim.h"
+#include "FavRemoveAnim.h"
 
 UI::UI(CRGB* leds, uint16_t numLeds, uint8_t* toShowUI) :
        leds(leds),
