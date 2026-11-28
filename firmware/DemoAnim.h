@@ -4,20 +4,19 @@
 class DemoAnim : public StaffEffect {
 public:
     DemoAnim() {
-        t_prepare = 200;    // плавный вход: затухание предыдущей картинки (базовый prepare)
-        t_run     = t_segment * segments;   // сам эффект: 1000 мс (как было)
-        t_restore = 400;    // плавный выход
-        t_margin  = 600;    // увеличенный запас для демо (как было)
+        t_prepare = 200;                    // вход
+        t_run     = t_segment * segments;   // 5 × 200 мс
+        t_restore = 400;                    // выход
+        t_margin  = 600;                    // запас для демо
     }
 
 protected:
     static const int segments = 5;
 
     const unsigned long t_segment = 200;
-    const unsigned long t_fade = 300;   // затухание сегмента: дольше t_segment, поэтому предыдущий
-                                        // сегмент ещё 100 мс догорает, пока горит следующий
+    const unsigned long t_fade = 300;   // дольше t_segment: предыдущий сегмент ещё догорает
 
-    // Яркость (0..1) сегмента, который горит уже segElapsed мс
+    // яркость сегмента 0..1 после segElapsed мс
     float segFade(unsigned long segElapsed) {
         float t = (float)segElapsed / t_fade;
         t = clamp(t, 0.0f, 1.0f);
@@ -35,19 +34,18 @@ protected:
         fillAll(arr, CRGB::Black);
 
         for (int seg = 0; seg < segments; seg++) {
-            float k = 0.0f;     // 0..1 — доля от colorWhite
+            float k = 0.0f;
 
             if (seg == activeSeg) {
                 k = segFade(segElapsed);
             }
             else if (seg == activeSeg - 1) {
-                k = segFade(segElapsed + t_segment);   // предыдущий сегмент догорает
+                k = segFade(segElapsed + t_segment);   // предыдущий догорает
             }
 
             CRGB c = dimmed(colorWhite, toScale(k));
 
-            // Границы сегмента: лента делится на segments частей при любой длине,
-            // остаток диодов распределяется по сегментам (при 50 диодах — ровно по 10).
+            // границы сегмента при любой длине ленты
             int from = seg * num_leds / segments;
             int to   = (seg + 1) * num_leds / segments;
             for (int idx = from; idx < to; idx++) {

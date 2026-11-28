@@ -11,7 +11,7 @@
 #define P_BUTTON 1
 #define ENC_A_PIN  6
 #define ENC_B_PIN  7
-#define TROBBLE 4
+#define TOGGLE_PIN 4
 
 #define NUM_LEDS 50
 #define DATA_PIN 14
@@ -41,8 +41,8 @@ void setup() {
   FastLED.setDither(0);
   
 
-  pinMode(TROBBLE, INPUT_PULLUP);
-  bool x = digitalRead(TROBBLE);
+  pinMode(TOGGLE_PIN, INPUT_PULLUP);
+  bool x = digitalRead(TOGGLE_PIN);
   if (x) {FastLED.setBrightness(BRIGHTNESS);}
   else {FastLED.setBrightness(BRIGHTNESS2);}
 }

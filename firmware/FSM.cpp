@@ -38,7 +38,7 @@ void FSM::update() {
 
             if (favorites.has(effectSequence.index()) || selectNextFavorite()) {
                 demoLastSwitch = millis();
-                setState(FAVORIT);
+                setState(FAVORITE);
             } else {
                 setState(MANUAL);
             }
@@ -73,7 +73,7 @@ void FSM::update() {
             break;
         }
 
-        case FAVORIT: {
+        case FAVORITE: {
             unsigned long now = millis();
 
             if (state->buttonClick || state->buttonDoubleClick) {

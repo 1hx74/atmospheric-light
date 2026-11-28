@@ -15,8 +15,8 @@ public:
         this->leds = leds;
         this->num_leds = num_leds;
 
-        // память под все лампы
-        if (!lamps) lamps = new Lamp[num_leds];
+        delete[] lamps;
+        lamps = new Lamp[num_leds];
 
         for (int i = 0; i < num_leds; i++) {
             lamps[i] = Lamp();

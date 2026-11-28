@@ -8,7 +8,7 @@
 
 enum FSMState {
     LOAD,
-    FAVORIT,
+    FAVORITE,
     MANUAL,
     DEMO
 };

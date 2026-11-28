@@ -4,7 +4,6 @@
 
 #define LONGPRESS_MS       2000
 #define DOUBLECLICK_MS     400
-#define FILTER_ALPHA       0.4f
 #define DEBOUNCE_MS 30
 
 enum ButtonState {
@@ -34,9 +33,6 @@ private:
     unsigned long pressStartTime;
     unsigned long lastClickTime;
     int clickCount;
-
-    float filteredKnob;
-    float filteredLight;
 
     bool lastRawButton;
     unsigned long lastDebounceTime;

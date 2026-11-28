@@ -1,3 +1,4 @@
+#pragma once
 #include "Effect.h"
 #include <FastLED.h>
 
@@ -8,7 +9,7 @@ public:
     void begin(CRGB* ledsArray, int num_leds) override {
         leds = ledsArray;
         numLeds = num_leds;
-        lastMillis = millis() - 10000;  // for force start
+        lastMillis = millis() - 10000;  // сразу стартовать
         state = false;
     }
 

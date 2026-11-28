@@ -13,8 +13,6 @@ Input::Input(InputState* outState, int buttonPin, int encA, int encB)
     pressStartTime(0),
     lastClickTime(0),
     clickCount(0),
-    filteredKnob(0),
-    filteredLight(0),
     lastRawButton(HIGH),
     lastDebounceTime(0)
 {
