@@ -23,8 +23,20 @@ void FSM::setState(FSMState newState) {
     fsmState = newState;
 }
 
+bool FSM::isOn() const {
+    return powered;
+}
+
+void FSM::setPower(bool on) {
+    if (on == powered) return;
+    powered = on;
+    if (!on) return;
+    demoLastSwitch = millis();              // демо не должно сразу переключиться
+    if (nowEffect) nowEffect->begin(leds, numLeds);   // чистый старт, value и режим те же
+}
+
 void FSM::update() {
-    if (!state) return;
+    if (!state || !powered) return;
 
     if (state->encoderDelta != 0) {
         int32_t v = (int32_t)value + state->encoderDelta * ENCODER_STEP;

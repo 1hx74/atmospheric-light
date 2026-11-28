@@ -21,9 +21,12 @@ public:
     void update();
     FSMState getState() const;
     void setState(FSMState newState);
+    bool isOn() const;
+    void setPower(bool on);   // выкл: update() не рисует; вкл: эффект стартует заново
 
 private:
     FSMState fsmState;
+    bool powered = true;
 
     InputState* state;
     EffectSequence& effectSequence;

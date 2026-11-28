@@ -20,6 +20,11 @@ UI::UI(CRGB* leds, uint16_t numLeds, uint8_t* toShowUI) :
     anim[4] = new FavRemoveAnim();
 }
 
+void UI::reset() {
+    bPlay = false;
+    for (short i = 0; i < ANIM_COUNT; i++) toShowUI[i] = 0;
+}
+
 void UI::update() {
 
     if (bPlay && nowEffect) {

@@ -17,6 +17,7 @@ public:
     UI(CRGB* leds, uint16_t numLeds, uint8_t* toShow);
 
     void update();
+    void reset();     // сбросить очередь и текущую анимацию
 
 private:
     StaffEffect* anim[ANIM_COUNT];
