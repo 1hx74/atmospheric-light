@@ -6,6 +6,7 @@
 #include "esp_ieee802154.h"
 
 #define ZB_ENDPOINT 10
+#define ZB_START_DELAY_MS 3000   // стек стартует после фейда загрузки, чтобы не рвать кадры
 
 static ZigbeeColorDimmableLight zbLight(ZB_ENDPOINT);
 static portMUX_TYPE zbMux = portMUX_INITIALIZER_UNLOCKED;
@@ -51,6 +52,7 @@ static void radioOff() {
 }
 
 static void zbRun(void*) {
+    vTaskDelay(pdMS_TO_TICKS(ZB_START_DELAY_MS));
     zbLight.setManufacturerAndModel("Atmospheric", "TreeLight");
     zbLight.setPowerSource(ZB_POWER_SOURCE_MAINS);
     // XY + цветовая температура (0x0018): с одним XY Алиса цвет не показывает

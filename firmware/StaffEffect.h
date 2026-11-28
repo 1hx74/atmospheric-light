@@ -83,6 +83,7 @@ protected:
     unsigned long restoreStart = 0;
 
     uint8_t maxBrightness = 255;     // яркость тумблера
+    uint8_t fadeDither = BINARY_DITHER;   // dither на время фейдов
 
     virtual void onBegin() {}        // хук в конце begin(), leds уже заданы
 
@@ -121,7 +122,7 @@ protected:
     // ---------- Яркость / цвет ----------
 
     // квадрат (gamma ~2): линейный спад глазу кажется резким
-    static float ease(float t) {
+    virtual float ease(float t) {
         return t * t;
     }
 
@@ -173,7 +174,7 @@ protected:
             startRef = millis();
         }
         float t = progress(startRef, duration);
-        FastLED.setDither(BINARY_DITHER);
+        FastLED.setDither(fadeDither);
         FastLED.setBrightness((uint8_t)(maxBrightness * ease(fadeIn ? t : 1.0f - t)));
 
         if (t >= 1.0f) {

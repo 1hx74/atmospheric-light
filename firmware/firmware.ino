@@ -45,6 +45,7 @@ void applyPower(bool on) {
   fsm.setPower(on);
   if (on) {
     toShowUI[static_cast<int>(UIAnimation::LOAD_EFFECT)] += 1;   // плавное появление
+    ui.update();   // старт LoadAnim до первого кадра эффекта
   } else {
     ui.reset();
     FastLED.setDither(0);
