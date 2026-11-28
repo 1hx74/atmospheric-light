@@ -1,14 +1,16 @@
 #include "EffectSequence.h"
-#include "Firefly.cpp"
-#include "Bulbs.cpp"
-#include "Wave.cpp"
-#include "Vintage.cpp"
+#include "Firefly.h"
+#include "Bulbs.h"
+#include "Wave.h"
+#include "Vintage.h"
+#include "Neo.h"
 
 EffectSequence::EffectSequence() {
     sequence[0] = new Firefly();
     sequence[1] = new Bulbs();
     sequence[2] = new Wave();
     sequence[3] = new Vintage();
+    sequence[4] = new Neo();
     idx = 0;
 }
 

@@ -1,7 +1,7 @@
 #pragma once
 #include "Effect.h"
 
-#define EFFECT_COUNT          4
+#define EFFECT_COUNT          5
 #define EFFECT_DEFAULT_VALUE  512
 
 class EffectSequence {
