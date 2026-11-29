@@ -8,7 +8,7 @@
 // Состояние, которое пишут колбэки Zigbee (читать только через take())
 struct ZigbeeState {
     bool on;
-    uint8_t level;          // 0..255, пока не используется
+    uint8_t level;          // 0..255, уровень яркости
     uint8_t r, g, b;        // пока не используется
     bool onPending;         // on изменился командой хаба
     bool lightPending;      // level/rgb изменились командой хаба

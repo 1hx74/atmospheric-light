@@ -2,6 +2,7 @@
 #include "Effect.h"
 #include <Arduino.h>
 #include <FastLED.h>
+#include "Brightness.h"
 
 /*
   StaffEffect — base for service animations (loading, favorites, demo, manual).
@@ -29,11 +30,10 @@ public:
         return t_prepare + t_run + t_restore + t_margin;
     }
 
-    // Старт: лента, длина и яркость, к которой вернуться после фейдов
-    void begin(CRGB* _leds, int _num_leds, uint8_t _maxBrightness) {
+    // Старт: лента и её длина; яркость фейдов — gBrightness
+    void begin(CRGB* _leds, int _num_leds) override {
         leds = _leds;
         num_leds = _num_leds;
-        maxBrightness = _maxBrightness;
         restoreStart = 0;
         prepareStart = 0;
         runStart = 0;
@@ -82,7 +82,6 @@ protected:
     unsigned long runStart     = 0;
     unsigned long restoreStart = 0;
 
-    uint8_t maxBrightness = 255;     // яркость тумблера
     uint8_t fadeDither = BINARY_DITHER;   // dither на время фейдов
 
     virtual void onBegin() {}        // хук в конце begin(), leds уже заданы
@@ -175,10 +174,10 @@ protected:
         }
         float t = progress(startRef, duration);
         FastLED.setDither(fadeDither);
-        FastLED.setBrightness((uint8_t)(maxBrightness * ease(fadeIn ? t : 1.0f - t)));
+        FastLED.setBrightness((uint8_t)(gBrightness * ease(fadeIn ? t : 1.0f - t)));
 
         if (t >= 1.0f) {
-            FastLED.setBrightness(maxBrightness);
+            FastLED.setBrightness(gBrightness);
             FastLED.setDither(kIdleDither);
         }
         return t;
