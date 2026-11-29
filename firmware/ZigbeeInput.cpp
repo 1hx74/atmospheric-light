@@ -10,7 +10,7 @@
 
 static ZigbeeColorDimmableLight zbLight(ZB_ENDPOINT);
 static portMUX_TYPE zbMux = portMUX_INITIALIZER_UNLOCKED;
-static ZigbeeState shared = {true, 255, 255, 255, 255, false, false};  // старт: включено
+static ZigbeeState shared = {true, ZB_LEVEL_MAX, 255, 255, 255, false, false};  // старт: включено, 100%
 static bool reportPending = true;       // первый отчёт хабу после старта
 static TaskHandle_t zbTask = nullptr;
 
@@ -18,7 +18,11 @@ static TaskHandle_t zbTask = nullptr;
 static void store(bool on, uint8_t level, uint8_t r, uint8_t g, uint8_t b) {
     // эхо нашего же отчёта (вызов из zbTask) игнорируем
     if (xTaskGetCurrentTaskHandle() == zbTask) return;
+    uint8_t lv = constrain(level, 1, ZB_LEVEL_MAX);   // 0 и 255 хаб не должен получить обратно
+    bool fix = lv != level;
+    level = lv;
     portENTER_CRITICAL(&zbMux);
+    if (fix) reportPending = true;
     if (on != shared.on) {
         shared.on = on;
         shared.onPending = true;
@@ -29,6 +33,7 @@ static void store(bool on, uint8_t level, uint8_t r, uint8_t g, uint8_t b) {
         shared.lightPending = true;
     }
     portEXIT_CRITICAL(&zbMux);
+    if (fix && zbTask) xTaskNotifyGive(zbTask);   // вернуть хабу зажатый level
 }
 
 // XY -> RGB (матрица sRGB + гамма) уже посчитала библиотека
@@ -63,7 +68,7 @@ static void zbRun(void*) {
     Zigbee.addEndpoint(&zbLight);
 
     // router: питание от USB, ретранслирует сеть и всегда слушает эфир
-    if (!Zigbee.begin(ZIGBEE_ROUTER)) vTaskDelete(nullptr);
+    if (!Zigbee.begin(ZIGBEE_ROUTER)) vTaskSuspend(nullptr);   // не delete: setLocalOn шлёт notify на этот handle
 
     // сеть в NVS есть — просто подключаемся, иначе ищем её в окне сопряжения
     esp_zb_lock_acquire(portMAX_DELAY);
@@ -71,26 +76,34 @@ static void zbRun(void*) {
     esp_zb_lock_release();
 
     for (;;) {
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
-
         if (pairing) {
             if (Zigbee.connected()) {
                 pairing = false;
             } else if (millis() >= ZB_PAIR_TIMEOUT_MS) {
                 radioOff();
-                vTaskDelete(nullptr);
+                vTaskSuspend(nullptr);
             }
         }
 
-        // отчёт хабу из этой же задачи, чтобы loop() не ждал блокировку стека
+        ZigbeeState st;
+        bool conn = Zigbee.connected();
         bool rep;
-        bool on;
         portENTER_CRITICAL(&zbMux);
-        rep = reportPending;
-        reportPending = false;
-        on = shared.on;
+        rep = reportPending && conn;
+        if (rep) reportPending = false;
+        st = shared;
         portEXIT_CRITICAL(&zbMux);
-        if (rep) zbLight.setLightState(on);
+        if (rep) {
+            uint8_t mode = zbLight.getLightColorMode();
+            uint16_t ct = zbLight.getLightColorTemperature();
+            zbLight.setLight(st.on, st.level, st.r, st.g, st.b);   // вкл/выкл и level вместе
+            if (mode == ZIGBEE_COLOR_MODE_TEMPERATURE) zbLight.setLightColorTemperature(ct);   // режим Алисы не сбиваем
+            portENTER_CRITICAL(&zbMux);
+            if (shared.on != st.on || shared.level != st.level) reportPending = true;   // за время отправки пришла команда хаба
+            portEXIT_CRITICAL(&zbMux);
+        }
+
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
     }
 }
 

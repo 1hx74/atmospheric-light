@@ -5,6 +5,8 @@
 // Чтобы забыть сеть: перепрошей с Tools -> Erase All Flash Before Sketch Upload: Enabled
 #define ZB_PAIR_TIMEOUT_MS 120000UL
 
+#define ZB_LEVEL_MAX 254   // 100% в Zigbee (библиотека по умолчанию ставит 255)
+
 // Состояние, которое пишут колбэки Zigbee (читать только через take())
 struct ZigbeeState {
     bool on;

@@ -20,7 +20,6 @@
 #define LED_CH_MA     20        // WS2812: 20 мА на канал
 #define LED_DARK_MA   1
 #define BOARD_MA      250       // ESP32-C6 с Zigbee, пики
-#define ZB_LEVEL_MAX  254
 #define BRIGHT_TAU_MS 250       // сглаживание level
 
 #define NUM_LEDS 50
@@ -94,7 +93,7 @@ void loop() {
   ZigbeeState zs;
   if (zigbee.take(zs)) {
     if (zs.onPending) applyPower(zs.on);
-    if (zs.lightPending) targetLevel = max<uint8_t>(zs.level, 1);   // серия level: побеждает последний
+    if (zs.lightPending) targetLevel = zs.level;
   }
 
   // level сглаживаем по времени, яркость — квадрат от потолка, минимум 1
