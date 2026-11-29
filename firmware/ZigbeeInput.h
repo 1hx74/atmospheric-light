@@ -6,6 +6,7 @@
 #define ZB_PAIR_TIMEOUT_MS 120000UL
 
 #define ZB_LEVEL_MAX 254   // 100% в Zigbee (библиотека по умолчанию ставит 255)
+#define ZB_LEVEL_MIN 2     // level 0..1 приходит при Off, это не яркость: игнорируем (1% Алисы = 3)
 
 // Состояние, которое пишут колбэки Zigbee (читать только через take())
 struct ZigbeeState {

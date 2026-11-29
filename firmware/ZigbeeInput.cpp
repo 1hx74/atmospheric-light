@@ -18,10 +18,9 @@ static TaskHandle_t zbTask = nullptr;
 static void store(bool on, uint8_t level, uint8_t r, uint8_t g, uint8_t b) {
     // эхо нашего же отчёта (вызов из zbTask) игнорируем
     if (xTaskGetCurrentTaskHandle() == zbTask) return;
-    uint8_t lv = constrain(level, 1, ZB_LEVEL_MAX);   // 0 и 255 хаб не должен получить обратно
-    bool fix = lv != level;
-    level = lv;
+    bool fix = level < ZB_LEVEL_MIN || level > ZB_LEVEL_MAX;   // 0/1 — след Off, 255 невалиден
     portENTER_CRITICAL(&zbMux);
+    level = level < ZB_LEVEL_MIN ? shared.level : min<uint8_t>(level, ZB_LEVEL_MAX);   // при Off держим прежний level
     if (fix) reportPending = true;
     if (on != shared.on) {
         shared.on = on;
@@ -33,7 +32,7 @@ static void store(bool on, uint8_t level, uint8_t r, uint8_t g, uint8_t b) {
         shared.lightPending = true;
     }
     portEXIT_CRITICAL(&zbMux);
-    if (fix && zbTask) xTaskNotifyGive(zbTask);   // вернуть хабу зажатый level
+    if (fix && zbTask) xTaskNotifyGive(zbTask);   // вернуть хабу последний нормальный level
 }
 
 // XY -> RGB (матрица sRGB + гамма) уже посчитала библиотека
