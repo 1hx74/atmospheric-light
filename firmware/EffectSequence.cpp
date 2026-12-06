@@ -4,6 +4,7 @@
 #include "Wave.h"
 #include "Vintage.h"
 #include "Neo.h"
+#include "Aurora.h"
 
 EffectSequence::EffectSequence() {
     sequence[0] = new Firefly();
@@ -11,6 +12,7 @@ EffectSequence::EffectSequence() {
     sequence[2] = new Wave();
     sequence[3] = new Vintage();
     sequence[4] = new Neo();
+    sequence[5] = new Aurora();
     idx = 0;
 }
 

@@ -43,6 +43,8 @@ void FSM::update() {
         value = constrain(v, 0, 1023);
     }
 
+    if (state->buttonLongPress && fsmState != LOAD) toggleFavorite();   // избранное одинаково во всех режимах
+
     switch (fsmState) {
         case LOAD:
             selectEffect(effectSequence.current());
@@ -63,9 +65,6 @@ void FSM::update() {
                 demoLastSwitch = millis();
                 setState(DEMO);
                 toShowUI[static_cast<int>(UIAnimation::DEMO_EFFECT)] += 1;
-            }
-            else if (state->buttonLongPress) {
-                toggleFavorite();
             }
             nowEffect->update(value);
             break;
