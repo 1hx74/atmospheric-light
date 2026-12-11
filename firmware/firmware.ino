@@ -30,6 +30,23 @@ CRGB leds[NUM_LEDS];
 InputState nowState;
 Input input(&nowState, P_BUTTON, ENC_A_PIN, ENC_B_PIN);
 
+// индексы: 0 Firefly, 1 Bulbs, 2 Wave, 3 Vintage, 4 Neo, 5 Aurora
+// подборка: {эффект, value крутилки} — своё значение, не из избранного
+const PackEntry newYearPack[] = {
+    {3, 512},   // Vintage — ретро-гирлянда (value не влияет)
+    {1, 323},   // Bulbs — красный/оранжевый, ~700 мс
+    {5, 870},   // Aurora — золото
+    {5, 512},   // Aurora — медь
+    {2, 128},   // Wave — тёплый оранжевый
+};
+const PackEntry halloweenPack[] = {
+    {5, 1023},  // Aurora — лава
+    {2, 771},   // Wave — фиолетовый
+    {5,  395},  // Aurora — слива
+    {1, 753},   // Bulbs — красный/оранжевый, ~1500 мс
+    {2, 128},   // Wave — оранжевый
+};
+
 EffectSequence effectSequence;
 Effect* nowEffect = nullptr;
 
@@ -85,6 +102,17 @@ void setup() {
 }
 
 
+// слот цвета ряда 0 (макс. насыщенность) для эффекта из избранного; иначе нечего сообщать
+static uint8_t colorSlot(int idx) {
+  int k = 0;
+  for (int i = 0; i < EFFECT_COUNT; i++) {
+    if (!favorites.has(i)) continue;
+    if (i == idx) return ZB_MODE_COLOR0 + k;
+    k++;
+  }
+  return ZB_MODE_NONE;
+}
+
 void loop() {
   input.update();
 
@@ -94,6 +122,12 @@ void loop() {
   if (zigbee.take(zs)) {
     if (zs.onPending) applyPower(zs.on);
     if (zs.lightPending) targetLevel = zs.level;
+    if (zs.modePending) {
+      const PackEntry* p = zs.mode == ZB_MODE_NY ? newYearPack : zs.mode == ZB_MODE_HW ? halloweenPack : nullptr;
+      uint8_t n = zs.mode == ZB_MODE_NY ? sizeof(newYearPack)/sizeof(newYearPack[0])
+                : zs.mode == ZB_MODE_HW ? sizeof(halloweenPack)/sizeof(halloweenPack[0]) : 0;
+      fsm.selectMode(zs.mode, p, n);
+    }
   }
 
   // level сглаживаем по времени, яркость — квадрат от потолка, минимум 1
@@ -118,6 +152,9 @@ void loop() {
   }
 
   fsm.update();
+  uint8_t lm = fsm.takeLocalReport();
+  if (lm == ZB_MODE_MANUAL) lm = colorSlot(effectSequence.index());
+  if (lm != ZB_MODE_NONE) zigbee.reportLocalMode(lm);
 
   static uint8_t phase = 0;
   phase += 167;

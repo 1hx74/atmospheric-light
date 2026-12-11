@@ -9,6 +9,7 @@ class EffectSequence {
     EffectSequence();
     Effect* next();
     Effect* prev();
+    Effect* select(int i);
     Effect* current();
     int index() const { return idx; }
 

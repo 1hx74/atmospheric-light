@@ -26,6 +26,11 @@ Effect* EffectSequence::prev() {
     return sequence[idx];
 }
 
+Effect* EffectSequence::select(int i) {
+    idx = constrain(i, 0, EFFECT_COUNT - 1);
+    return sequence[idx];
+}
+
 Effect* EffectSequence::current() {
     return sequence[idx];
 }

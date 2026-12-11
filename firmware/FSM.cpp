@@ -1,5 +1,6 @@
 #include "FSM.h"
 #include "UI.h"
+#include "ZigbeeInput.h"
 
 #define ENCODER_STEP 24
 
@@ -35,6 +36,35 @@ void FSM::setPower(bool on) {
     if (nowEffect) nowEffect->begin(leds, numLeds);   // чистый старт, value и режим те же
 }
 
+// режим от хаба: избранное / демо / подборка / слот цвета; без служебных анимаций (они только у кнопки)
+void FSM::selectMode(uint8_t mode, const PackEntry* p, uint8_t n) {
+    if (fsmState == LOAD) return;
+    if (mode >= ZB_MODE_COLOR0) {
+        int cnt = 0, k, idx = -1;
+        for (int i = 0; i < EFFECT_COUNT; i++) cnt += favorites.has(i);
+        if (!cnt) return;   // избранного нет — слот ничего не выбирает
+        k = (mode - ZB_MODE_COLOR0) % cnt;   // слотов больше, чем избранных — по кругу
+        for (int i = 0; i < EFFECT_COUNT && idx < 0; i++) if (favorites.has(i) && k-- == 0) idx = i;
+        if (fsmState == MANUAL && idx == effectSequence.index()) return;
+        if (idx != effectSequence.index()) selectEffect(effectSequence.select(idx));
+        setState(MANUAL);
+    } else if (mode == ZB_MODE_DEMO) {
+        if (fsmState == DEMO) return;
+        demoLastSwitch = millis();
+        setState(DEMO);
+    } else if (mode == ZB_MODE_FAV || mode == ZB_MODE_NY || mode == ZB_MODE_HW) {
+        if (mode == ZB_MODE_FAV) { p = nullptr; n = 0; }
+        if (fsmState == FAVORITE && pack == p) return;   // уже в этой подборке / избранном
+        if (p && !n) return;   // пустая подборка — ничего не меняем
+        pack = p;
+        packLen = n;
+        packAt = 0;
+        if (!selectPackAt(0) && !selectNextFavorite()) return;   // с первого элемента, со своим value
+        demoLastSwitch = millis();
+        setState(FAVORITE);
+    }
+}
+
 void FSM::update() {
     if (!state || !powered) return;
 
@@ -59,12 +89,17 @@ void FSM::update() {
             break;
 
         case MANUAL:
-            if (state->buttonClick)            selectEffect(effectSequence.next());
-            else if (state->buttonDoubleClick) selectEffect(effectSequence.prev());
-            else if (state->buttonTripleClick) {
+            if (state->buttonClick) {
+                selectEffect(effectSequence.next());
+                localReport = ZB_MODE_MANUAL;
+            } else if (state->buttonDoubleClick) {
+                selectEffect(effectSequence.prev());
+                localReport = ZB_MODE_MANUAL;
+            } else if (state->buttonTripleClick) {
                 demoLastSwitch = millis();
                 setState(DEMO);
                 toShowUI[static_cast<int>(UIAnimation::DEMO_EFFECT)] += 1;
+                localReport = ZB_MODE_DEMO;
             }
             nowEffect->update(value);
             break;
@@ -74,11 +109,12 @@ void FSM::update() {
             if (state->buttonClick || state->buttonDoubleClick) {
                 setState(MANUAL);
                 toShowUI[static_cast<int>(UIAnimation::MANUAL_EFFECT)] += 1;
+                localReport = ZB_MODE_MANUAL;
                 break;
             }
             if (now - demoLastSwitch >= DEMO_INTERVAL) {
                 demoLastSwitch = now;
-                selectEffect(effectSequence.next());
+                selectEffect(effectSequence.next());   // автоцикл демо хабу не сообщаем: зона CT та же
             }
             nowEffect->update(value);
             break;
@@ -90,12 +126,14 @@ void FSM::update() {
             if (state->buttonClick || state->buttonDoubleClick) {
                 setState(MANUAL);
                 toShowUI[static_cast<int>(UIAnimation::MANUAL_EFFECT)] += 1;
+                localReport = ZB_MODE_MANUAL;
                 break;
             }
             if (state->buttonTripleClick) {
                 demoLastSwitch = now;
                 setState(DEMO);
                 toShowUI[static_cast<int>(UIAnimation::DEMO_EFFECT)] += 1;
+                localReport = ZB_MODE_DEMO;
                 break;
             }
 
@@ -112,12 +150,13 @@ void FSM::update() {
     }
 }
 
-void FSM::selectEffect(Effect* e) {
+void FSM::selectEffect(Effect* e, int v) {
     nowEffect = e;
     nowEffect->begin(leds, numLeds);
 
     int idx = effectSequence.index();
-    value = favorites.has(idx) ? favorites.get(idx) : EFFECT_DEFAULT_VALUE;
+    // подборка задаёт своё value; иначе избранное или 512
+    value = v >= 0 ? constrain(v, 0, 1023) : favorites.has(idx) ? favorites.get(idx) : EFFECT_DEFAULT_VALUE;
 }
 
 void FSM::toggleFavorite() {
@@ -132,9 +171,22 @@ void FSM::toggleFavorite() {
     }
 }
 
+bool FSM::selectPackAt(uint8_t i) {
+    if (!pack || i >= packLen) return false;
+    int idx = pack[i].idx;
+    if (idx < 0 || idx >= EFFECT_COUNT) return false;
+    packAt = i;
+    selectEffect(effectSequence.select(idx), pack[i].value);   // всегда value из подборки
+    return true;
+}
+
 bool FSM::selectNextFavorite() {
     int before = effectSequence.index();
-
+    if (pack) {
+        for (uint8_t i = 1; i <= packLen; i++)
+            if (selectPackAt((packAt + i) % packLen)) return true;
+        return false;
+    }
     for (int i = 0; i < EFFECT_COUNT; i++) {
         Effect* e = effectSequence.next();
         int idx = effectSequence.index();
@@ -144,4 +196,9 @@ bool FSM::selectNextFavorite() {
         }
     }
     return false;
+}
+uint8_t FSM::takeLocalReport() {
+    uint8_t m = localReport;
+    localReport = ZB_MODE_NONE;
+    return m;
 }
